@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chrome だけ急に音が小さい。音量ミキサーは 100% なのになぜ？ · Gen'work</title>
+    <meta name="description" content="Windows の通知音は普段どおりなのに、Chrome で動画や音楽を再生すると音が小さいときの確認手順です。音声入力後に残る −18 dB の減衰をチャンネルごとに調べます。">
+    <meta property="og:title" content="Chrome だけ急に音が小さい。音量ミキサーは 100% なのになぜ？">
+    <meta property="og:description" content="Windows の通知音は普段どおりなのに、Chrome で動画や音楽を再生すると音が小さいときの確認手順です。音声入力後に残る −18 dB の減衰をチャンネルごとに調べます。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://genn.work/chrome-volume/ja.html">
+    <meta property="og:image" content="https://genn.work/Images/GenChoLogoSample.png">
+    <link rel="canonical" href="https://genn.work/chrome-volume/ja.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://genn.work/chrome-volume/zh.html">
+    <link rel="alternate" hreflang="ja" href="https://genn.work/chrome-volume/ja.html">
+    <link rel="alternate" hreflang="en" href="https://genn.work/chrome-volume/">
+    <link rel="alternate" hreflang="x-default" href="https://genn.work/chrome-volume/">
+    <link rel="icon" href="../Images/GenChoLogoSample.png" type="image/png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=IBM+Plex+Sans+JP:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+    <link rel="stylesheet" href="../css/site.css">
+  </head>
+  <body class="audio-guide" id="top">
+    <a class="visually-hidden" href="#main">本文へ</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="../index.html" aria-label="Gen'work · ホーム">
+          <img src="../Images/GenChoLogoSample.png" width="44" height="44" alt="">
+          <span>Gen'work</span>
+        </a>
+        <nav class="guide-langs" aria-label="言語">
+          <a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+          <a href="./ja.html" hreflang="ja" lang="ja" aria-current="page">日本語</a>
+          <a href="./" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <article>
+        <header class="page-head">
+          <p class="guide-topic">Windows の音声トラブル</p>
+          <h1>Chrome だけ急に音が小さい。<span>音量ミキサーは 100% なのになぜ？</span></h1>
+          <p class="lead">動画も音楽もかすかにしか聞こえないのに、通知音だけは大きく響く。まずは全体の音量を上げずに、Chrome の再生セッションを調べてみてください。Windows のミキサーに 100% と表示されていても、各チャンネルのゲインが <strong>12.59%</strong> に下がっていることがあります。</p>
+        </header>
+        <div class="guide-layout">
+          <nav class="guide-index" aria-label="目次">
+            <a href="#check">切り分け</a>
+            <a href="#evidence">実測値</a>
+            <a href="#restore">復旧手順</a>
+            <a href="#agent">エージェント向け</a>
+          </nav>
+          <div class="guide-body">
+            <section id="check">
+              <h2>最初に確認すること</h2>
+              <ol>
+                <li><strong>特定のサイトだけですか？</strong> プレーヤーの音量、タブのミュート、拡張機能を確認します。別のサイトで聞き慣れた音源を再生し、一つのサイトだけならそちらの設定を先に調べます。</li>
+                <li><strong>同じ出力先で Chrome だけ小さいですか？</strong> Windows 11 の「設定 → システム → サウンド → 音量ミキサー」で Chrome の音量と出力先を確認します。同じヘッドホンやスピーカーで別のアプリも試します。どのアプリも小さければ、出力機器や全体の音量から確認します。</li>
+                <li><strong>直前に音声入力や通話をしましたか？</strong> 録音の終了を確認し、数秒待ちます。録音中にほかの音を一時的に下げる処理をダッキングと呼びます。終了後も音が小さければ、ブラウザーで小さな音量で再生を続け、次の手順で調べます。</li>
+              </ol>
+              <p>GitHub で <a href="https://github.com/Gen-work/Gen-work.github.io/blob/main/chrome-volume/chrome_volume.py"><code>chrome_volume.py</code></a> の内容を確認し、ダウンロードします。書き込み可能な保存先で PowerShell を開きます。Windows 版の 64 ビット Python 3.10 以降を使用します。管理者権限や追加パッケージは不要です。次のコマンドは読み取り専用です。</p>
+              <pre><code>py -3 chrome_volume.py</code></pre>
+              <p>Chrome の再生セッションごとに結果が出ます。<code>peak</code> は約 1 秒間の最大値です。同じ箇所を一時停止、再生しながら再度確認し、値が連動する <code>id</code> を特定します。無音の区間では 0 になるので、<code>active</code> だけでは判断できません。</p>
+              <figure class="sample">
+                <figcaption>出力例（インスタンス ID は省略）</figcaption>
+                <pre><code>{
+  "active": true, "master": 1.0, "muted": false,
+  "channels": [0.125893, 0.125893],
+  "step_db": -18, "peak": 0.009
+}</code></pre>
+              </figure>
+              <p><code>master</code> はアプリの音量、<code>channels</code> はチャンネルごとのゲインです。両者は掛け合わせるため、アプリ側が最大でも減衰は残ります。全チャンネルがすでに 1.0 なら、この復旧手順は使いません。<code>[]</code> の場合は Chrome で音を再生して再度確認します。</p>
+            </section>
+            <section id="evidence">
+              <h2>音声入力を終えても音が小さい理由</h2>
+              <p>Windows 11 で、同じ出力先を使う Chrome の二つのセッションとシステム音を比較しました。Codex デスクトップ版で 2 回音声入力を行い、どちらも同じ結果になりました。アプリの音量は 100% のまま、出力機器の音量も一定でした。</p>
+              <table>
+                <caption>各チャンネルの線形ゲインを丸めて表示しています。耳で感じる音の大きさとは異なります。</caption>
+                <thead>
+                  <tr><th scope="col">セッション</th><th scope="col">開始前</th><th scope="col">入力中</th><th scope="col">終了後</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Chrome A（再生中）</th><td class="dip">12.59%</td><td class="low">1.58%</td><td class="dip">12.59%</td></tr>
+                  <tr><th scope="row">Chrome B</th><td>100%</td><td class="dip">12.59%</td><td>100%</td></tr>
+                  <tr><th scope="row">システム音</th><td>100%</td><td>100%</td><td>100%</td></tr>
+                </tbody>
+              </table>
+              <p>A は <strong>−18 dB</strong> から <strong>−36 dB</strong> に下がり、終了後は −18 dB に戻りました。B は 0 dB から −18 dB に下がり、0 dB に戻りました。どちらも今回の減衰分は解除されましたが、A には以前の減衰が残りました。A だけを手動で戻したところ、別プロセスで 2 回確認しても全チャンネルが 1.0 でした。</p>
+              <p>最初に減衰が残った瞬間は記録できていません。音声入力中のクラッシュや出力先の切り替えを報告した人もいます。−18 dB という数値だけでは変更元を特定できません。</p>
+            </section>
+            <section id="restore">
+              <h2>該当するセッションだけを元に戻す</h2>
+              <p class="guide-warning"><strong>先にサイト側の再生音量を下げてください。</strong> 18 dB 戻すと信号の振幅は約 8 倍になります。測定値を控え、ほかのアプリや機器まで一括でリセットしないでください。</p>
+              <p><code>SESSION_ID</code> を確認した ID に置き換えます。次のコマンドでは変更予定だけを表示します。</p>
+              <pre><code>py -3 chrome_volume.py --restore SESSION_ID</code></pre>
+              <p>全チャンネルの元の値が 1.0 で、今の減衰が意図した設定ではなく、利用者の同意がある場合に限り実行します。左右のバランスを調整していた場合や元の値が不明な場合はプレビューまでにしてください。</p>
+              <pre><code>py -3 chrome_volume.py --restore SESSION_ID --confirm-unity</code></pre>
+              <p>ツールは録音状態と値が安定しているかを確認し、作業フォルダーにバックアップを保存してから、指定したセッションのゲインを徐々に戻して再確認します。録音を検出した場合、対象が変わった場合、各チャンネルが均一でない場合、所定の −18 dB 刻みに合わない場合は停止します。途中で止まったときは中間値が残ることがあるので、再度読み取ります。</p>
+              <p>同じ箇所を再生して確認します。操作を取り消すには、<code>BACKUP.json</code> を保存されたファイル名に置き換えます。同じセッションが有効で全チャンネルが 1.0 のときだけ、復旧前の小さい音量に戻せます。</p>
+              <pre><code>py -3 chrome_volume.py --undo BACKUP.json</code></pre>
+            </section>
+            <section id="agent" class="card">
+              <h2>エージェント向けの手順</h2>
+              <p>まず読み取り専用で調査する。同じ出力先で再生に連動する Chrome のセッションを特定し、master、muted、channels、peak を記録する。録音終了後に再確認する。異常を確認し、全チャンネルの元の値が 1.0 で、利用者の同意がある場合のみ、バックアップ後にそのインスタンスだけを徐々に戻す。再列挙して値と聞こえ方を確認する。ほかのセッション、機器の音量、チャンネルバランスは保つ。</p>
+              <p>Python がない場合は Windows Core Audio で出力セッションを列挙し、<code>GetSessionInstanceIdentifier</code> で識別します。主音量は <code>ISimpleAudioVolume</code>、各チャンネルは <code>IChannelAudioVolume::GetAllVolumes</code> で読み取れます。上記の条件を満たす場合に限り <code>SetAllVolumes</code> を使います。</p>
+              <a href="https://github.com/Gen-work/Gen-work.github.io/tree/main/chrome-volume#readme">GitHub で手順を読む →</a>
+            </section>
+            <section id="recurrence">
+              <h2>再発時に最初の変化を捉えるには</h2>
+              <p>正常時から <code>OnChannelVolumeChanged</code> を購読し、定期的に値を読み取ります。音声入力の開始と終了、補助プロセスの終了、出力先の変更を同じ時系列に並べます。終了から約 3 秒後も元の値に戻らなければ、前後の記録を保存します。セッションが消えた場合は復旧の成否を保留します。イベントのコンテキストだけで書き込み元を確定することはできません。外部には相対時刻と数値のみを共有します。</p>
+            </section>
+            <section id="references">
+              <h2>参考資料と関連報告</h2>
+              <ul>
+                <li><a href="https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nn-audioclient-ichannelaudiovolume">Microsoft · チャンネル音量とミキサー</a></li>
+                <li><a href="https://learn.microsoft.com/en-us/windows/win32/api/audiopolicy/nf-audiopolicy-iaudiosessionevents-onchannelvolumechanged">Microsoft · 音量変更の通知</a></li>
+                <li><a href="https://github.com/openai/codex/issues/60161">Windows での減衰の報告</a></li>
+                <li><a href="https://github.com/openai/codex/issues/71301">音声入力が中断した後の再発報告</a></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <a href="../index.html">Gen'work · ホーム</a>
+        <nav>
+          <a href="https://github.com/Gen-work/Gen-work.github.io/tree/main/chrome-volume">ソース</a>
+          <a href="#top">先頭に戻る ↑</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chrome 突然声音很小，为什么音量合成器还显示 100%？ · Gen'work</title>
+    <meta name="description" content="只有 Chrome 网页声音很小，Windows 提示音却很响？用只读检查区分网页播放器、应用主音量和会话声道增益，定位听写后残留的 −18 dB 衰减。">
+    <meta property="og:title" content="Chrome 突然声音很小，为什么音量合成器还显示 100%？">
+    <meta property="og:description" content="只有 Chrome 网页声音很小，Windows 提示音却很响？用只读检查区分网页播放器、应用主音量和会话声道增益，定位听写后残留的 −18 dB 衰减。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://genn.work/chrome-volume/zh.html">
+    <meta property="og:image" content="https://genn.work/Images/GenChoLogoSample.png">
+    <link rel="canonical" href="https://genn.work/chrome-volume/zh.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://genn.work/chrome-volume/zh.html">
+    <link rel="alternate" hreflang="ja" href="https://genn.work/chrome-volume/ja.html">
+    <link rel="alternate" hreflang="en" href="https://genn.work/chrome-volume/">
+    <link rel="alternate" hreflang="x-default" href="https://genn.work/chrome-volume/">
+    <link rel="icon" href="../Images/GenChoLogoSample.png" type="image/png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=IBM+Plex+Sans+JP:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+    <link rel="stylesheet" href="../css/site.css">
+  </head>
+  <body class="audio-guide" id="top">
+    <a class="visually-hidden" href="#main">跳到正文</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="../index.html" aria-label="Gen'work · 首页">
+          <img src="../Images/GenChoLogoSample.png" width="44" height="44" alt="">
+          <span>Gen'work</span>
+        </a>
+        <nav class="guide-langs" aria-label="语言">
+          <a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">中文</a>
+          <a href="./ja.html" hreflang="ja" lang="ja">日本語</a>
+          <a href="./" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <article>
+        <header class="page-head">
+          <p class="guide-topic">Windows 音频排障</p>
+          <h1>Chrome 突然声音很小，<span>为什么音量合成器还显示 100%？</span></h1>
+          <p class="lead">网页视频和音乐突然变得很轻，系统提示音却照常响。先别调高总音量。Windows 可以把 Chrome 的应用音量显示为 100%，同时让某个播放会话的每个声道只剩 <strong>12.59%</strong> 的增益。</p>
+        </header>
+        <div class="guide-layout">
+          <nav class="guide-index" aria-label="文章目录">
+            <a href="#check">先检查</a>
+            <a href="#evidence">看实测</a>
+            <a href="#restore">恢复音量</a>
+            <a href="#agent">给 Agent 的步骤</a>
+          </nav>
+          <div class="guide-body">
+            <section id="check">
+              <h2>先用两分钟缩小范围</h2>
+              <ol>
+                <li><strong>只有一个网站很轻？</strong> 检查网页播放器的音量、标签页静音和扩展程序。在另一个网站播放你熟悉的内容。如果只有一个网站异常，先从网站本身排查。</li>
+                <li><strong>同一输出上，只有 Chrome 很轻？</strong> 打开 Windows 11「设置 → 系统 → 声音 → 音量合成器」，核对 Chrome 的音量和输出设备。用另一款播放器通过同一副耳机或音箱对照。如果所有应用都轻，先检查设备和总音量。</li>
+                <li><strong>刚结束听写或通话？</strong> 确认录音已经结束，等几秒再听。录音期间的暂时降音叫 ducking。如果声音仍小，保持网页低音量播放，读一下会话声道。</li>
+              </ol>
+              <p>在 GitHub 查看并下载 <a href="https://github.com/Gen-work/Gen-work.github.io/blob/main/chrome-volume/chrome_volume.py"><code>chrome_volume.py</code></a>，在文件所在的可写目录打开 PowerShell。使用 Windows 上的 64 位 Python 3.10 或更高版本，无需管理员权限或第三方包。下面的命令只读。</p>
+              <pre><code>py -3 chrome_volume.py</code></pre>
+              <p>每条记录对应一个 Chrome 播放会话。<code>peak</code> 是约一秒内的播放峰值。暂停再播放同一段内容，重复检查，找出峰值跟着变化的 <code>id</code>。静音片段也会读到 0，不能只看 <code>active</code>。</p>
+              <figure class="sample">
+                <figcaption>示例读数，省略了实例编号</figcaption>
+                <pre><code>{
+  "active": true, "master": 1.0, "muted": false,
+  "channels": [0.125893, 0.125893],
+  "step_db": -18, "peak": 0.009
+}</code></pre>
+              </figure>
+              <p><code>master</code> 是应用主音量，<code>channels</code> 是独立的声道增益。两者相乘，主音量拉满也无法抵消声道衰减。若所有声道已经是 1.0，这份修复不适用。若结果为 <code>[]</code>，请确认 Chrome 正在播放，再检查一次。</p>
+            </section>
+            <section id="evidence">
+              <h2>为什么听写结束后，网页还是很轻？</h2>
+              <p>在 Windows 11 上，我们对照了同一输出设备上的两个 Chrome 会话和系统提示音。两轮 Codex 桌面版听写都得到下表的结果。应用主音量保持 100%，输出设备音量没有变化。</p>
+              <table>
+                <caption>每个声道的线性增益，数值经四舍五入。增益百分比不等于主观响度。</caption>
+                <thead>
+                  <tr><th scope="col">会话</th><th scope="col">开始前</th><th scope="col">听写中</th><th scope="col">停止后</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Chrome A · 有声音</th><td class="dip">12.59%</td><td class="low">1.58%</td><td class="dip">12.59%</td></tr>
+                  <tr><th scope="row">Chrome B</th><td>100%</td><td class="dip">12.59%</td><td>100%</td></tr>
+                  <tr><th scope="row">系统提示音</th><td>100%</td><td>100%</td><td>100%</td></tr>
+                </tbody>
+              </table>
+              <p>A 从 <strong>−18 dB</strong> 降到 <strong>−36 dB</strong>，结束时回到 −18 dB。B 从 0 dB 降到 −18 dB 再回到 0 dB。每轮听写都撤销了当轮的衰减，A 之前的衰减一直在。只恢复 A 后，另一个进程复查了两次，所有声道都保持 1.0。</p>
+              <p>我们没有抓到第一次留下衰减的瞬间。其他用户报告过听写中崩溃、切换输出等情形。这些是排查线索，单凭 −18 dB 不能判断是谁写入的。</p>
+            </section>
+            <section id="restore">
+              <h2>只恢复确认异常的会话</h2>
+              <p class="guide-warning"><strong>恢复前先调低网页播放器音量。</strong> 提升 18 dB 会让信号幅度变为原来的约 8 倍。保留原始读数，不要批量重置其他程序或设备。</p>
+              <p>把下方的 <code>SESSION_ID</code> 换成刚刚核对的会话编号。第一条命令只预览变更。</p>
+              <pre><code>py -3 chrome_volume.py --restore SESSION_ID</code></pre>
+              <p>只有在确认该会话所有声道原本均为 1.0、当前低音量并非有意设置，而且用户同意恢复后，才执行下一条命令。自定义声道平衡或原值不明时请停在预览。</p>
+              <pre><code>py -3 chrome_volume.py --restore SESSION_ID --confirm-unity</code></pre>
+              <p>工具会检查录音状态和数值稳定性，先在当前目录保存备份，再逐步调回所选会话，并重新枚举核验。若检测到录音、目标改变、声道不一致或不符合常见的 −18 dB 倍数，工具会停止。中途停止可能留下中间值，请重新读取。</p>
+              <p>播放同一段内容复查。若要撤销，把 <code>BACKUP.json</code> 换成刚才生成的文件名。撤销仅适用于同一会话仍在活动、各声道仍为 1.0 的情况。它会恢复修复前的低增益。</p>
+              <pre><code>py -3 chrome_volume.py --undo BACKUP.json</code></pre>
+            </section>
+            <section id="agent" class="card">
+              <h2>给排障 Agent 的步骤</h2>
+              <p>先只读。锁定同一输出中随网页播放而变化的 Chrome 会话，记录 master、muted、channels 和 peak。结束录音后复测。仅在确认异常、声道原值均为 1.0 且获得授权后，备份并逐步恢复这一个实例。重新枚举，核对各声道和用户听感。保留其他会话、设备音量和声道平衡。</p>
+              <p>没有 Python 时，可用 Windows Core Audio 枚举输出会话。用 <code>GetSessionInstanceIdentifier</code> 区分实例，用 <code>ISimpleAudioVolume</code> 读取主音量，用 <code>IChannelAudioVolume::GetAllVolumes</code> 读取各声道。仅在满足上面条件时使用 <code>SetAllVolumes</code>。</p>
+              <a href="https://github.com/Gen-work/Gen-work.github.io/tree/main/chrome-volume#readme">在 GitHub 查看操作说明 →</a>
+            </section>
+            <section id="recurrence">
+              <h2>下次怎样抓到第一次漏恢复</h2>
+              <p>从正常播放时开始，订阅 <code>OnChannelVolumeChanged</code> 并定期回读。把听写开始、停止、辅助进程退出和输出设备切换放在同一时间线上。停止后约 3 秒仍未回到开始前的数值，就保存前后记录。会话消失时标为恢复未知。事件上下文不能可靠识别写入进程。对外分享时只保留相对时间和数值。</p>
+            </section>
+            <section id="references">
+              <h2>资料与相关报告</h2>
+              <ul>
+                <li><a href="https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nn-audioclient-ichannelaudiovolume">微软 · 声道音量与混音器</a></li>
+                <li><a href="https://learn.microsoft.com/en-us/windows/win32/api/audiopolicy/nf-audiopolicy-iaudiosessionevents-onchannelvolumechanged">微软 · 声道变化通知</a></li>
+                <li><a href="https://github.com/openai/codex/issues/60161">Windows 声道衰减报告</a></li>
+                <li><a href="https://github.com/openai/codex/issues/71301">听写中断后的复发报告</a></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <a href="../index.html">Gen'work · 首页</a>
+        <nav>
+          <a href="https://github.com/Gen-work/Gen-work.github.io/tree/main/chrome-volume">查看源码</a>
+          <a href="#top">返回顶部 ↑</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

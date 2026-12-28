@@ -2,11 +2,22 @@
 
 [genn.work](https://genn.work) 的源码。培训时手写、在 AI 帮助下搭起来的工作展示站,纯静态 HTML / CSS / JS,无构建步骤。
 
+## Windows 音频排障 · Chrome low volume
+
+- [Chrome 突然声音很小，音量合成器却是 100%，怎么办？](https://genn.work/chrome-volume/zh.html)
+- [Chrome だけ音が小さい。音量ミキサーは 100% なのになぜ？](https://genn.work/chrome-volume/ja.html)
+- [Why is Google Chrome suddenly so quiet at 100% volume on Windows?](https://genn.work/chrome-volume/)
+
+如果网页视频和音乐都很轻，系统提示音却正常，可以先检查每个播放会话的声道增益。文中记录了 Codex 听写前后的音量变化，也说明了何时不应重置音量。
+
+[Agent checklist and Python tool](chrome-volume/README.md) · Windows Core Audio `IChannelAudioVolume`, persistent audio ducking after dictation, −18 dB and −36 dB.
+
 ## 页面
 
 | 文件 | 内容 |
 |---|---|
 | `index.html` | 首页:简短介绍、精选项目、入口 |
+| `chrome-volume/` | Chrome 音量排障。三种语言分别使用静态页面，关闭 JavaScript 也能阅读及切换语言。 |
 | `AboutMe.html` | 关于我。两个标签页:`#now`(现在)/ `#training`(培训时期的原版,逐字保留) |
 | `MyWork.html` | 工作:`#labor`(工作经历阶段列表)→ `#projects`(ebidensu / Claude Usage Monitor / Commute Calibrator,含两个浏览器内小 demo) |
 | `Hobby.html` | 爱好:视频、音游手元、翻译 |
