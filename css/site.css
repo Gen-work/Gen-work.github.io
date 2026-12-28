@@ -471,6 +471,60 @@ body.welcome { background: #f1f1f1; color: #24292f; }
 .welcome-nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 4px; margin-top: 12px; font-size: 15px; font-weight: 300; }
 .welcome-nav a { padding: 12px 8px; }
 .welcome-nav span { color: #bbbbbb; }
+.welcome-note { margin: 12px 0 0; font-size: .875rem; text-wrap: balance; }
+.welcome-note a { text-decoration: underline; text-decoration-color: #bbc2ca; text-underline-offset: .3em; }
+
+/* ---------- Windows 音频排障文章 ---------- */
+.audio-guide .visually-hidden:focus {
+  width: auto; height: auto; padding: 12px; margin: 0; clip: auto; background: var(--surface); z-index: 21;
+}
+.guide-langs { margin-left: auto; display: flex; gap: 2px; }
+.guide-langs a { padding: 8px 10px; border-radius: 6px; font-size: .9rem; color: var(--muted); }
+.guide-langs a[aria-current] { background: var(--accent-soft); color: var(--link-hover); font-weight: 600; }
+.guide-topic { color: var(--link-hover); font-size: .92rem; font-weight: 600; margin-bottom: .8em; }
+.audio-guide main.wrap { padding-block: clamp(26px, 5vw, 52px); }
+.audio-guide h1 { max-width: 37ch; text-wrap: balance; }
+.audio-guide:lang(zh) h1, .audio-guide:lang(ja) h1 { max-width: none; }
+.audio-guide h1 span { display: block; }
+.audio-guide .lead { max-width: 75ch; }
+.guide-layout { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.guide-index { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .94rem; }
+.guide-index a { padding: 4px 0; }
+.guide-body { line-height: 1.8; overflow-wrap: anywhere; }
+.guide-body section { scroll-margin-top: 92px; }
+.guide-body section + section { margin-top: 36px; }
+.guide-body h2 { text-wrap: balance; }
+.guide-body ol, .guide-body ul { padding-inline-start: 1.45em; }
+.guide-body li + li { margin-top: .65em; }
+.guide-body ol li::marker { color: var(--link-hover); font-weight: 600; }
+.guide-body pre {
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  padding: 12px 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.guide-body pre code { background: none; border: 0; padding: 0; font-size: .88rem; }
+.guide-body figure { margin: 1.25em 0; }
+.guide-body figcaption, .guide-body caption { font-size: .87rem; color: var(--muted); text-align: left; }
+.guide-body .sample pre { margin-top: .35em; }
+.guide-body table { border-collapse: collapse; width: 100%; background: var(--surface); margin: 1em 0; }
+.guide-body caption { caption-side: bottom; padding-top: 8px; }
+.guide-body th, .guide-body td { padding: 9px; border: 1px solid var(--border); text-align: center; }
+.guide-body th:first-child { text-align: left; }
+.guide-body td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.guide-body .dip { background: var(--accent-soft); color: #06477d; }
+.guide-body .low { background: var(--link-hover); color: #fff; font-weight: 600; }
+.guide-warning { padding: 10px 14px; background: #fff8dc; border-left: 3px solid #bf8700; }
+@media (min-width: 840px) {
+  .guide-layout { grid-template-columns: 180px minmax(0, 1fr); gap: 36px; }
+  .guide-index { position: sticky; top: 96px; display: grid; border-left: 2px solid var(--border); padding-left: 14px; }
+  .audio-guide .page-head { margin-bottom: 44px; }
+}
+@media (max-width: 520px) {
+  .guide-body table { font-size: .8rem; table-layout: fixed; }
+  .guide-body th, .guide-body td { padding: 8px 3px; line-height: 1.45; }
+  .guide-body th:first-child { width: 30%; }
+  .guide-body pre { padding: 10px; }
+  .guide-body pre code { font-size: .8rem; }
+}
 
 /* ---------- 可选动效 ---------- */
 .hello > span { display: inline-block; white-space: pre; }

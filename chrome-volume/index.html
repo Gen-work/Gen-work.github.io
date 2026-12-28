@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why is Chrome suddenly so quiet at 100% volume? · Gen'work</title>
+    <meta name="description" content="Fix low Chrome audio on Windows when other apps sound normal. Check per-channel gain for a persistent −18 dB drop after dictation and restore only the affected session.">
+    <meta property="og:title" content="Why is Chrome suddenly so quiet at 100% volume?">
+    <meta property="og:description" content="Fix low Chrome audio on Windows when other apps sound normal. Check per-channel gain for a persistent −18 dB drop after dictation and restore only the affected session.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://genn.work/chrome-volume/">
+    <meta property="og:image" content="https://genn.work/Images/GenChoLogoSample.png">
+    <link rel="canonical" href="https://genn.work/chrome-volume/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://genn.work/chrome-volume/zh.html">
+    <link rel="alternate" hreflang="ja" href="https://genn.work/chrome-volume/ja.html">
+    <link rel="alternate" hreflang="en" href="https://genn.work/chrome-volume/">
+    <link rel="alternate" hreflang="x-default" href="https://genn.work/chrome-volume/">
+    <link rel="icon" href="../Images/GenChoLogoSample.png" type="image/png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=IBM+Plex+Sans+JP:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+    <link rel="stylesheet" href="../css/site.css">
+  </head>
+  <body class="audio-guide" id="top">
+    <a class="visually-hidden" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="../index.html" aria-label="Gen'work · Home">
+          <img src="../Images/GenChoLogoSample.png" width="44" height="44" alt="">
+          <span>Gen'work</span>
+        </a>
+        <nav class="guide-langs" aria-label="Language">
+          <a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+          <a href="./ja.html" hreflang="ja" lang="ja">日本語</a>
+          <a href="./" hreflang="en" lang="en" aria-current="page">English</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <article>
+        <header class="page-head">
+          <p class="guide-topic">Windows audio troubleshooting</p>
+          <h1>Why is Chrome suddenly so quiet at 100% volume?</h1>
+          <p class="lead">Videos and music sound faint, but a notification still makes you jump. Leave the system volume where it is. Windows Volume Mixer can show Chrome at 100% while each channel of one playback session is at <strong>12.59%</strong> gain.</p>
+        </header>
+        <div class="guide-layout">
+          <nav class="guide-index" aria-label="On this page">
+            <a href="#check">Diagnose</a>
+            <a href="#evidence">Compare readings</a>
+            <a href="#restore">Restore</a>
+            <a href="#agent">Agent checklist</a>
+          </nav>
+          <div class="guide-body">
+            <section id="check">
+              <h2>Narrow it down first</h2>
+              <ol>
+                <li><strong>Just one site?</strong> Check the player volume, tab mute and browser extensions. Try familiar audio on another site. If only one site is quiet, start with that site’s controls.</li>
+                <li><strong>Just Chrome on the same output?</strong> In Windows 11, open Settings → System → Sound → Volume mixer. Check Chrome’s slider and output device. Compare another player on the same headphones or speakers. If every app is quiet, check the device and system level first.</li>
+                <li><strong>Just finished dictating or taking a call?</strong> Make sure recording has stopped and wait a few seconds. Temporarily lowering playback during recording is called ducking. If playback stays quiet, keep a tab playing at low volume and inspect the session.</li>
+              </ol>
+              <p>Review and download <a href="https://github.com/Gen-work/Gen-work.github.io/blob/main/chrome-volume/chrome_volume.py"><code>chrome_volume.py</code></a> on GitHub. Open PowerShell in the writable folder where you saved it. Use 64-bit Python 3.10 or later on Windows. No administrator privileges or third-party packages are needed. This command only reads levels.</p>
+              <pre><code>py -3 chrome_volume.py</code></pre>
+              <p>Each entry represents one Chrome playback session. <code>peak</code> is the highest level seen over about a second. Pause and replay the same passage, running the check each time. Look for the <code>id</code> whose peak follows playback. A silent passage can also read zero, and <code>active</code> alone is inconclusive.</p>
+              <figure class="sample">
+                <figcaption>Example reading with the instance ID omitted</figcaption>
+                <pre><code>{
+  "active": true, "master": 1.0, "muted": false,
+  "channels": [0.125893, 0.125893],
+  "step_db": -18, "peak": 0.009
+}</code></pre>
+              </figure>
+              <p><code>master</code> is the session’s mixer level. <code>channels</code> lists its individual channel gains. Windows multiplies these factors, so a full slider can coexist with quiet playback. If every channel already reads 1.0, skip this fix. If you get <code>[]</code>, start playing audio in Chrome and check again.</p>
+            </section>
+            <section id="evidence">
+              <h2>Why a successful restore can still sound quiet</h2>
+              <p>On Windows 11, we compared two Chrome sessions and System Sounds on one output during two rounds of Codex desktop dictation. Both rounds produced these readings. Chrome’s session masters stayed at 100% and the device volume stayed constant.</p>
+              <table>
+                <caption>Rounded linear gain per channel. These percentages do not measure perceived loudness.</caption>
+                <thead>
+                  <tr><th scope="col">Session</th><th scope="col">Before</th><th scope="col">During</th><th scope="col">After</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Chrome A · playing</th><td class="dip">12.59%</td><td class="low">1.58%</td><td class="dip">12.59%</td></tr>
+                  <tr><th scope="row">Chrome B</th><td>100%</td><td class="dip">12.59%</td><td>100%</td></tr>
+                  <tr><th scope="row">System Sounds</th><td>100%</td><td>100%</td><td>100%</td></tr>
+                </tbody>
+              </table>
+              <p>A went from <strong>−18 dB</strong> to <strong>−36 dB</strong> and back to −18 dB. B went from 0 dB to −18 dB and back to 0 dB. Each round removed its own reduction. A kept the earlier one. After we manually restored only A, a separate process checked twice and found all its channels at 1.0.</p>
+              <p>We missed the original drop. Other users have reported crashes during dictation and changes of output device. The −18 dB pattern alone cannot identify which process changed the gain.</p>
+            </section>
+            <section id="restore">
+              <h2>Restore just the affected session</h2>
+              <p class="guide-warning"><strong>Turn down the web player first.</strong> A gain increase of 18 dB multiplies signal amplitude by nearly eight. Keep the original readings and leave other apps and devices alone.</p>
+              <p>Replace <code>SESSION_ID</code> with the ID you just identified. The following command previews the change.</p>
+              <pre><code>py -3 chrome_volume.py --restore SESSION_ID</code></pre>
+              <p>Apply only when you know all channels originally had a gain of 1.0, the reduction is unintended and the user agrees to restore it. If the balance was customized or the baseline is unknown, stop at the preview.</p>
+              <pre><code>py -3 chrome_volume.py --restore SESSION_ID --confirm-unity</code></pre>
+              <p>The tool checks for capture activity and stable readings, saves a local backup in the current folder, ramps up the selected session and reads it again. It stops on detected recording, a changed target, unequal channels or an unrecognized gain pattern. An interruption can leave intermediate levels. Recheck before continuing.</p>
+              <p>Replay the same passage to verify. To undo, replace <code>BACKUP.json</code> with the saved filename. This reapplies the quieter levels only if the same session is still active and all channels remain at 1.0.</p>
+              <pre><code>py -3 chrome_volume.py --undo BACKUP.json</code></pre>
+            </section>
+            <section id="agent" class="card">
+              <h2>Agent checklist</h2>
+              <p>Start read-only. Identify the Chrome session that follows playback on the same output. Record master, muted, channels and peak. Retest after recording ends. If the drop is unintended, the original gains were all 1.0 and the user agrees, save the vector and gradually restore that instance alone. Enumerate again, verify the gains and check audible playback. Preserve other sessions, device volume and channel balance.</p>
+              <p>Without Python, enumerate Windows Core Audio render sessions. Use <code>GetSessionInstanceIdentifier</code> for identity, <code>ISimpleAudioVolume</code> for the mixer level and <code>IChannelAudioVolume::GetAllVolumes</code> for individual gains. Use <code>SetAllVolumes</code> only under the conditions above.</p>
+              <a href="https://github.com/Gen-work/Gen-work.github.io/tree/main/chrome-volume#readme">Read the runbook on GitHub →</a>
+            </section>
+            <section id="recurrence">
+              <h2>Catch the first missed restore</h2>
+              <p>While playback is normal, subscribe to <code>OnChannelVolumeChanged</code> and poll the gains as a cross-check. Align the readings with recording start and stop, helper exit and output changes. If the previous levels are still missing after about three seconds, save the surrounding events. Treat a vanished session as an unknown result. The event context alone cannot reliably identify the writer. Share only relative times and readings.</p>
+            </section>
+            <section id="references">
+              <h2>References and field reports</h2>
+              <ul>
+                <li><a href="https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nn-audioclient-ichannelaudiovolume">Microsoft · Channel volume and the mixer</a></li>
+                <li><a href="https://learn.microsoft.com/en-us/windows/win32/api/audiopolicy/nf-audiopolicy-iaudiosessionevents-onchannelvolumechanged">Microsoft · Channel change notifications</a></li>
+                <li><a href="https://github.com/openai/codex/issues/60161">Windows playback attenuation report</a></li>
+                <li><a href="https://github.com/openai/codex/issues/71301">Recurrence after interrupted dictation</a></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <a href="../index.html">Gen'work · Home</a>
+        <nav>
+          <a href="https://github.com/Gen-work/Gen-work.github.io/tree/main/chrome-volume">Source</a>
+          <a href="#top">Back to top ↑</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
