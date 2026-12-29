@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Windows 版 WeChat で画像が送れない、サムネイルが表示されないとき · Gen'work</title>
+    <meta name="description" content="Windows 版 WeChat（微信）で画像の読み込みが遅いときに、サムネイル、原寸画像、送信を分けて調べる方法。ローカルプロキシへの接続を PowerShell で確認し、IPv6 の再試行と照らし合わせます。">
+    <meta property="og:title" content="Windows 版 WeChat で画像が送れない、サムネイルが表示されないとき">
+    <meta property="og:description" content="Windows 版 WeChat（微信）で画像の読み込みが遅いときに、サムネイル、原寸画像、送信を分けて調べる方法。ローカルプロキシへの接続を PowerShell で確認し、IPv6 の再試行と照らし合わせます。">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:url" content="https://genn.work/essays/wechat-images-windows/ja.html">
+    <meta property="og:image" content="https://genn.work/Images/GenChoLogoSample.png">
+    <link rel="canonical" href="https://genn.work/essays/wechat-images-windows/ja.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://genn.work/essays/wechat-images-windows/zh.html">
+    <link rel="alternate" hreflang="ja" href="https://genn.work/essays/wechat-images-windows/ja.html">
+    <link rel="alternate" hreflang="en" href="https://genn.work/essays/wechat-images-windows/">
+    <link rel="alternate" hreflang="x-default" href="https://genn.work/essays/wechat-images-windows/">
+    <link rel="icon" href="../../Images/GenChoLogoSample.png" type="image/png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=IBM+Plex+Sans+JP:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+    <link rel="stylesheet" href="../../css/site.css?v=20261230">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Windows 版 WeChat で文字は送れるのに、画像が送れない。サムネイルも出ない。",
+      "description": "Windows 版 WeChat（微信）で画像の読み込みが遅いときに、サムネイル、原寸画像、送信を分けて調べる方法。ローカルプロキシへの接続を PowerShell で確認し、IPv6 の再試行と照らし合わせます。",
+      "datePublished": "2026-12-30",
+      "inLanguage": "ja",
+      "author": {
+        "@type": "Person",
+        "name": "Gen Cho",
+        "url": "https://genn.work/AboutMe.html"
+      },
+      "mainEntityOfPage": "https://genn.work/essays/wechat-images-windows/ja.html",
+      "url": "https://genn.work/essays/wechat-images-windows/ja.html",
+      "articleSection": "エッセイ"
+    }
+    </script>
+  </head>
+  <body class="essay" id="top">
+    <a class="visually-hidden" href="#main">本文へ移動</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="../../" aria-label="Gen'work · ホーム">
+          <img src="../../Images/GenChoLogoSample.png" width="44" height="44" alt="">
+          <span>Gen'work</span>
+        </a>
+        <nav class="guide-langs" aria-label="言語">
+          <a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+          <a href="./ja.html" hreflang="ja" lang="ja" aria-current="page">日本語</a>
+          <a href="./" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <article>
+        <header class="page-head">
+          <p class="guide-topic">
+            <a href="../../#essays">エッセイ</a>
+            <time datetime="2026-12-30">2026年12月30日</time>
+            <span class="byline">Gen Cho</span>
+          </p>
+          <h1><span>Windows 版 WeChat で</span><span>文字は送れるのに、</span><span>画像が送れない。</span><span>サムネイルも出ない。</span></h1>
+          <p class="lead">写真が一枚、あっさり送れた。これで直ったかと思ったら、次に届いた写真はサムネイルが空白のまま。クリックしても、6 分待っても出てこない。その間、WeChat のプロキシ設定はずっとオンだった。</p>
+        </header>
+        <div class="guide-layout">
+          <nav class="guide-index" aria-label="目次">
+            <a href="#check">まず試すこと</a>
+            <a href="#proxy">プロキシの確認</a>
+            <a href="#evidence">6 分間の記録</a>
+            <a href="#save">もう一度保存する？</a>
+            <a href="#sources">関連する報告</a>
+          </nav>
+          <div class="guide-body">
+            <section id="check">
+              <h2>再起動の前に、三つに分けて試す</h2>
+              <p>同じ写真をスマートフォンでは開けるだろうか。次に、PC でまだ開いたことのない小さな写真を一枚選んで、WeChat の「ファイル転送」で試してみる。以前開いた写真は、PC に残っているデータが表示されることがある。</p>
+              <ol>
+                <li><strong>サムネイルの受信。</strong>スマホから PC に送り、すぐにはクリックしない。チャット欄にプレビューが出るまで何秒かかるか。空枠のままか、読み込み中の表示が続くか。</li>
+                <li><strong>拡大表示と原寸画像。</strong>一度だけクリックする。さらに原寸画像を開く選択肢があれば、その待ち時間も別に測る。大きく表示できても、元のファイルの取得が終わっているとは限らない。</li>
+                <li><strong>PC からの送信。</strong>別の新しい写真を一度だけ送る。スマホで実際に開けた時刻をメモする。何度も再送すると、あとで同じ写真が何枚も届きかねない。</li>
+              </ol>
+              <p>両方の端末で開けなければ別の写真でも試す。PC だけが遅い場合は、都合のいいときに、ほかの設定はそのままで別の信頼できる回線でも比べてみる。時刻、WeChat のバージョン、どの操作で何秒待ったかを残す。最後まで表示されなかったときも記録に含める。</p>
+              <p><strong>ローカルプロキシを使っていない方は、次の節を読み飛ばして大丈夫。</strong>この確認のために新たにプロキシを設定したり、チャットのキャッシュを消したり、Windows 全体で IPv6 を無効にしたりする必要はない。</p>
+            </section>
+
+            <section id="proxy">
+              <h2>プロキシがオンでも、接続はあるか</h2>
+              <p>最初に疑ったのは、プロキシの自動起動に失敗した可能性だった。起動時刻を並べてみると、プロキシは起動していた。ただし、ポートの待ち受けを始めたのは <strong>WeChat の起動から約 112 秒後</strong>だった。後日、画像が表示されない間も設定は正しく、プロキシも動いていたのに、WeChat からの新しい接続は観測できなかった。</p>
+              <p>すでにローカルプロキシを使っている場合は、WeChat の設定と実際のアドレス、ポート番号を照合する。画像が止まっている間に、WeChat からの接続があるだろうか。古いログだけでは今の状況は分からない。既存の接続を再利用している場合もある。</p>
+              <details>
+                <summary>PowerShell で設定を変えずに接続を確認する</summary>
+                <p>TCP プロキシが <code>127.0.0.1</code> を明示的に指定して待ち受けている場合の例。Windows PowerShell で以下を実行し、WeChat に設定済みのポート番号を入力する。プロセスと接続の一覧を読むだけで、試験通信は行わない。プロキシのパスワードも不要。</p>
+                <pre><code>&amp; {
+    $p = Read-Host 'Proxy port'
+    if ($p -notmatch '^[0-9]{1,5}$' -or [int]$p -lt 1 -or [int]$p -gt 65535) {
+        throw 'Invalid port'
+    }
+    $wx = @(Get-Process -Name Weixin,WeChat -ErrorAction SilentlyContinue)
+    if (!$wx.Count) { throw 'WeChat process not found' }
+    $tcp = Get-NetTCPConnection -State Listen,Established -ErrorAction Stop
+    $listener = @($tcp | Where-Object {
+        $_.State -eq 'Listen' -and $_.LocalAddress -eq '127.0.0.1' -and
+        $_.LocalPort -eq [int]$p
+    })
+    $links = @($tcp | Where-Object {
+        $_.State -eq 'Established' -and $_.OwningProcess -in $wx.Id -and
+        $_.RemoteAddress -eq '127.0.0.1' -and $_.RemotePort -eq [int]$p
+    })
+    [pscustomobject]@{
+        Listener = $listener.Count
+        WeChatTCP = $links.Count
+    }
+}</code></pre>
+                <p><code>Listener</code> は指定したアドレスとポートでの待ち受け数。<code>WeChatTCP</code> はその時点で WeChat からそこに確立済みの TCP 接続数。1 と 0 なら、画像が止まっている最中に再確認する。短い接続は見逃すこともある。最初の数が 0 なら、待ち受けアドレスとポートを確認する。ワイルドカードでの待ち受け、LAN 上の代理サーバー、TUN、別のプロセス名のクライアントはこの方法の対象外。</p>
+                <p>両方に数が出ても、ポートを使っているのが意図したプロキシか確認したい。どの写真がそこを通ったかまでは分からない。詳しくは Microsoft の <a href="https://learn.microsoft.com/ja-jp/powershell/module/nettcpip/get-nettcpconnection?view=windowsserver2025-ps">Get-NetTCPConnection の説明</a>を参照。</p>
+              </details>
+            </section>
+
+            <section id="evidence">
+              <h2>写真が出なかった 6 分間に起きたこと</h2>
+              <p>手元の環境は Windows 11 と Weixin 4.2.1.11。Weixin のメインプログラムからインターネットへの IPv6 接続を遮断する規則がすでに入っていた。接続の試行、PC 内での遮断、画像キャッシュの書き込みを時刻で突き合わせた。</p>
+              <dl class="observations">
+                <div><dt>すぐ送れたとき</dt><dd>直前の 1 分間に IPv6 の遮断が 271 回あった。送信時には約 2 秒で IPv4 の直接接続に約 75 KB を書き込み、応答もあった。プロキシへの新規接続は見えなかった。</dd></div>
+                <div><dt>写真が出ない間</dt><dd>6 分間に IPv6 での TCP 接続試行が 2,235 回、UDP 送信が 40 回。いずれも PC 内の遮断記録と一致した。プロキシへの新規接続は見えず、新たな IPv4 の TCP 接続試行 31 回はすべて 80 番ポート宛てだった。</dd></div>
+                <div><dt>キャッシュの変化</dt><dd>その後、同じ WeChat プロセスが IPv4 で 443 番ポートへの直接接続を試みた。<strong>その 257 ミリ秒後</strong>に画像キャッシュが一つ書き込まれ、続く数秒でサムネイルのキャッシュが 15 個増えた。</dd></div>
+              </dl>
+              <p>257 ミリ秒というのは IPv4 の接続を試みてからの時間だ。その前に、こちらはもう何分も待っている。キャッシュの書き込みから処理の順番は追えるが、目の前の原寸画像が表示されたかは分からない。回数にもメインプロセス全体の通信が含まれる。</p>
+              <p>別の約 51 秒間には、サムネイルのキャッシュが書き込まれ、プロキシへの接続要求が 48 回あり、同時に IPv6 の UDP が 16 回遮断されていた。<strong>IPv6 の再試行を見つけたときも、プロキシの利用状況を一緒に見る。</strong>ファイアウォールで通信を止めても、IPv6 アドレスだけから対応する IPv4 の宛先は特定できない。プロキシがホスト名を受け取れば、設定に応じて IPv4 を選べる場合がある。</p>
+            </section>
+
+            <section id="save">
+              <h2>ログアウトせずに、もう一度「保存」したら？</h2>
+              <p><strong>ここはまだ検証できていない。</strong>プロキシはログイン時のもっと早い段階で起動するようにした。起動時の確認処理が、コマンドライン末尾の空白を設定の不一致と誤判定する問題も直した。手動での起動テストは通ったが、実際の順番は次に Windows にログインするときに確かめる。</p>
+              <p>いまは、プロキシが正常に動いているのに WeChat からの利用が少なくとも 1 分間見えず、かつ IPv6 の再試行が続いたときだけ、一度通知するようにした。形式が正しくない IPv6 の宛先がプロキシに繰り返し届くこともあった。その間、WeChat からの接続はあったので、これは記録だけにしている。</p>
+              <p>次に通知が出たら、ログインしたまま WeChat のプロキシ設定を開き、値を変えずに一度だけ「保存」を押して、時刻を残す。<strong>ログアウトを求められたり、保存を押せなかったりしたら見送る。</strong>写真一枚のために、通話やファイル転送を途中で止めたくない。</p>
+              <p>WeChat のプロセスが同じか、プロキシに新しい要求が届いたか、そこから IPv4 の接続を試みたか、止まっていた写真が表示されたかを別々に見る。たまたま IPv4 の直接接続が復活しただけでも写真は表示され得る。だから、保存の前後を両方残しておきたい。</p>
+            </section>
+
+            <section id="sources">
+              <h2>ほかの環境での報告</h2>
+              <p><a href="https://nic.syuct.edu.cn/info/1114/1883.htm">瀋陽化工大学のネットワーク担当部門</a>は、学内ネットワークで PC 版 WeChat の画像が遅くなる事例を報告している。<a href="https://github.com/clash-verge-rev/clash-verge-rev/issues/7553#issuecomment-5882870394">Clash Verge Rev の利用者</a>からは、ローカルプロキシを手動設定して画像とスタンプが読み込めたという報告もある。私の場合は、すでに有効な設定をもう一度保存するとどうなるかが気になっている。</p>
+              <p>GitHub に<a href="https://github.com/Gen-work/weixin-ipv4-windows/blob/main/docs/diagnosis.ja.md">これまでの測定結果と比較手順</a>をまとめた。<a href="https://github.com/Gen-work/weixin-ipv4-windows/blob/main/docs/README.ja.md">元に戻せるファイアウォール設定ツール</a>は、IPv4 が使えて IPv6 が繰り返し失敗すると確認できた環境で比較するためのもの。通知用の常駐プログラムは私の PC だけで使っていて、配布物には含めていない。</p>
+            </section>
+          </div>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <a href="../../#essays">Gen'work · エッセイ</a>
+        <nav>
+          <a href="https://github.com/Gen-work/Gen-work.github.io/tree/main/essays/wechat-images-windows">ソースを見る</a>
+          <a href="#top">ページ上部へ ↑</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

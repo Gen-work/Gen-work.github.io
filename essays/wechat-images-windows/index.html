@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WeChat for Windows won’t send pictures or load thumbnails · Gen'work</title>
+    <meta name="description" content="When WeChat images get stuck on Windows, test thumbnails, originals and uploads separately. Check whether WeChat is using your local proxy and interpret IPv6 retries.">
+    <meta property="og:title" content="WeChat for Windows won’t send pictures or load thumbnails">
+    <meta property="og:description" content="When WeChat images get stuck on Windows, test thumbnails, originals and uploads separately. Check whether WeChat is using your local proxy and interpret IPv6 retries.">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://genn.work/essays/wechat-images-windows/">
+    <meta property="og:image" content="https://genn.work/Images/GenChoLogoSample.png">
+    <link rel="canonical" href="https://genn.work/essays/wechat-images-windows/">
+    <link rel="alternate" hreflang="zh-Hans" href="https://genn.work/essays/wechat-images-windows/zh.html">
+    <link rel="alternate" hreflang="ja" href="https://genn.work/essays/wechat-images-windows/ja.html">
+    <link rel="alternate" hreflang="en" href="https://genn.work/essays/wechat-images-windows/">
+    <link rel="alternate" hreflang="x-default" href="https://genn.work/essays/wechat-images-windows/">
+    <link rel="icon" href="../../Images/GenChoLogoSample.png" type="image/png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=IBM+Plex+Sans+JP:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+    <link rel="stylesheet" href="../../css/site.css?v=20261230">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "WeChat for Windows sends text. Why won’t it send or load pictures?",
+      "description": "When WeChat images get stuck on Windows, test thumbnails, originals and uploads separately. Check whether WeChat is using your local proxy and interpret IPv6 retries.",
+      "datePublished": "2026-12-30",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Gen Cho",
+        "url": "https://genn.work/AboutMe.html"
+      },
+      "mainEntityOfPage": "https://genn.work/essays/wechat-images-windows/",
+      "url": "https://genn.work/essays/wechat-images-windows/",
+      "articleSection": "Essays"
+    }
+    </script>
+  </head>
+  <body class="essay" id="top">
+    <a class="visually-hidden" href="#main">Skip to article</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="../../" aria-label="Gen'work · Home">
+          <img src="../../Images/GenChoLogoSample.png" width="44" height="44" alt="">
+          <span>Gen'work</span>
+        </a>
+        <nav class="guide-langs" aria-label="Language">
+          <a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+          <a href="./ja.html" hreflang="ja" lang="ja">日本語</a>
+          <a href="./" hreflang="en" lang="en" aria-current="page">English</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <article>
+        <header class="page-head">
+          <p class="guide-topic">
+            <a href="../../#essays">Essays</a>
+            <time datetime="2026-12-30">December 30, 2026</time>
+            <span class="byline">Gen Cho</span>
+          </p>
+          <h1>WeChat for Windows sends text. Why won’t it send or load pictures?</h1>
+          <p class="lead">One picture went through so quickly that I thought I’d fixed it. The next one I received had a blank thumbnail. I clicked it, waited six minutes and still had no picture. All the while, “Use proxy” was on.</p>
+        </header>
+        <div class="guide-layout">
+          <nav class="guide-index" aria-label="On this page">
+            <a href="#check">Three quick checks</a>
+            <a href="#proxy">Is the proxy in use?</a>
+            <a href="#evidence">Six minutes of retries</a>
+            <a href="#save">Press Save again?</a>
+            <a href="#sources">Related reports</a>
+          </nav>
+          <div class="guide-body">
+            <section id="check">
+              <h2>Before restarting, try three small checks</h2>
+              <p>Can your phone open the same picture? If so, use File Transfer on WeChat to try a small photo that the PC has never seen. An old photo might already be cached.</p>
+              <ol>
+                <li><strong>Receive a thumbnail.</strong> Send the photo from your phone to the PC. Leave it alone for a moment. Does the preview appear in the chat, keep spinning or stay blank?</li>
+                <li><strong>Open the picture.</strong> Click it once. If you get a separate option to view the original, time that step separately too. The larger preview can appear before the original downloads.</li>
+                <li><strong>Send from the PC.</strong> Pick a different new picture and send it once. Note when you can actually open it on the phone. Repeated clicks can leave you with several copies later.</li>
+              </ol>
+              <p>If both devices are stuck, try a different image. If only the PC struggles, repeat the test on another trusted network when convenient. Keep the rest of the setup unchanged. Write down the time, WeChat version, which step stalled and how long you waited. Include pictures that never loaded.</p>
+              <p><strong>No local proxy?</strong> Skip the next section. These checks don’t require a new proxy, clearing chat data or disabling IPv6 across Windows.</p>
+            </section>
+
+            <section id="proxy">
+              <h2>“Use proxy” was on. Was WeChat connected?</h2>
+              <p>I thought the proxy had failed to start at login. I checked the times. It had started, but only began listening about <strong>112 seconds after WeChat started</strong>. Later, during the stall, the proxy was running and the settings were correct. I saw no new connections to it from WeChat during that interval.</p>
+              <p>If you already use a local proxy, check its address and port against the settings in WeChat. Look for connections from WeChat while a picture is stuck. An old log entry only tells you that the proxy worked at some point. WeChat may also reuse an open connection.</p>
+              <details>
+                <summary>Check local connections in PowerShell without changing anything</summary>
+                <p>This check assumes a TCP proxy listening explicitly on <code>127.0.0.1</code>. Open Windows PowerShell, run the snippet and enter the port already configured in WeChat. It reads local process and connection tables. It makes no test requests and needs no proxy password.</p>
+                <pre><code>&amp; {
+    $p = Read-Host 'Proxy port'
+    if ($p -notmatch '^[0-9]{1,5}$' -or [int]$p -lt 1 -or [int]$p -gt 65535) {
+        throw 'Invalid port'
+    }
+    $wx = @(Get-Process -Name Weixin,WeChat -ErrorAction SilentlyContinue)
+    if (!$wx.Count) { throw 'WeChat process not found' }
+    $tcp = Get-NetTCPConnection -State Listen,Established -ErrorAction Stop
+    $listener = @($tcp | Where-Object {
+        $_.State -eq 'Listen' -and $_.LocalAddress -eq '127.0.0.1' -and
+        $_.LocalPort -eq [int]$p
+    })
+    $links = @($tcp | Where-Object {
+        $_.State -eq 'Established' -and $_.OwningProcess -in $wx.Id -and
+        $_.RemoteAddress -eq '127.0.0.1' -and $_.RemotePort -eq [int]$p
+    })
+    [pscustomobject]@{
+        Listener = $listener.Count
+        WeChatTCP = $links.Count
+    }
+}</code></pre>
+                <p><code>Listener</code> counts listeners on that exact address and port. <code>WeChatTCP</code> counts established TCP connections from WeChat to it right now. If you get 1 and 0, check again during a stall. A brief connection can fall between checks. If the first number is 0, check the bind address and port. Wildcard listeners, LAN proxies, TUN mode and clients with different process names need a different check.</p>
+                <p>Even with two positive counts, verify that your proxy owns that port. These numbers can’t identify an individual picture. See Microsoft’s <a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection?view=windowsserver2025-ps">Get-NetTCPConnection documentation</a>.</p>
+              </details>
+            </section>
+
+            <section id="evidence">
+              <h2>What happened in those six minutes?</h2>
+              <p>I was using Weixin 4.2.1.11 on Windows 11. A firewall rule already blocked direct outbound connections to public IPv6 addresses for the main Weixin executable. I lined up connection attempts, local firewall events and timestamps of image cache writes.</p>
+              <dl class="observations">
+                <div><dt>Fast upload</dt><dd>I counted 271 IPv6 blocks in the preceding minute. About two seconds into the upload, WeChat wrote roughly 75 KB over a direct IPv4 connection and received a reply. I saw no fresh connection to the proxy.</dd></div>
+                <div><dt>Blank thumbnail</dt><dd>Over six minutes, 2,235 IPv6 TCP connection attempts and 40 IPv6 UDP sends each matched a local block. I saw no new connection to the proxy. All 31 fresh IPv4 TCP connection attempts went to port 80.</dd></div>
+                <div><dt>Cache activity</dt><dd>The same WeChat process later tried a direct IPv4 connection on port 443. An image cache write followed <strong>257 milliseconds later</strong>. Another 15 thumbnail cache files appeared over the next few seconds.</dd></div>
+              </dl>
+              <p>The 257 ms clock starts at that IPv4 attempt. I had already spent minutes waiting. Cache activity helps put events in order, but it can’t tell me whether the original photo appeared on screen. The counts include everything the main process was doing.</p>
+              <p>In another 51-second sample with a thumbnail cache write, I saw 48 connection attempts to the proxy alongside 16 blocked IPv6 UDP attempts. <strong>Check for proxy activity even when you see IPv6 retries.</strong> A firewall can block a request. It can’t infer an equivalent IPv4 destination from a bare IPv6 address. If the proxy receives a hostname, it may be able to select an IPv4 address.</p>
+            </section>
+
+            <section id="save">
+              <h2>Will pressing Save again help without signing out?</h2>
+              <p><strong>I haven’t established that yet.</strong> I moved the proxy to an earlier stage of login and fixed a startup check that treated a trailing space on the command line as a configuration mismatch. The launcher passed a manual test. The next real Windows login will tell me which program starts first.</p>
+              <p>My PC now shows a single reminder if the proxy is ready, there’s been no sign of WeChat using it for at least a minute and IPv6 retries persist. I’ve also seen repeated malformed IPv6 destinations reach the proxy while WeChat still had open connections to it. I record those separately and keep the reminder quiet.</p>
+              <p>Next time I’ll try opening WeChat’s network proxy settings while signed in, leaving every field unchanged and pressing <strong>Save</strong> once. I’ll mark the time. If that needs a sign-out or Save is unavailable, I’ll skip it. I’d like to finish a call or a file transfer without interruption.</p>
+              <p>I’ll check whether the same WeChat process made a new request to the proxy, whether the proxy tried IPv4 and whether the stuck image appeared. A photo can load when direct IPv4 starts working again, so I want the observations from both sides of that click.</p>
+            </section>
+
+            <section id="sources">
+              <h2>Has anyone else seen this?</h2>
+              <p><a href="https://nic.syuct.edu.cn/info/1114/1883.htm">Shenyang University of Chemical Technology’s network team</a> documented slow WeChat images on a campus network. <a href="https://github.com/clash-verge-rev/clash-verge-rev/issues/7553#issuecomment-5882870394">A Clash Verge Rev user</a> reported that entering local proxy settings restored pictures and stickers. I’m testing a narrower question. What happens when the settings were there all along and you save them again?</p>
+              <p>My <a href="https://github.com/Gen-work/weixin-ipv4-windows/blob/main/docs/diagnosis.en.md">measurements and comparison steps</a> are on GitHub. The <a href="https://github.com/Gen-work/weixin-ipv4-windows/blob/main/docs/README.en.md">reversible firewall utility</a> is for a controlled test if you’ve confirmed that IPv4 works and IPv6 repeatedly fails. The reminder runs on my own PC. Downloading the project won’t install it.</p>
+            </section>
+          </div>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <a href="../../#essays">Gen'work · Essays</a>
+        <nav>
+          <a href="https://github.com/Gen-work/Gen-work.github.io/tree/main/essays/wechat-images-windows">View source</a>
+          <a href="#top">Back to top ↑</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

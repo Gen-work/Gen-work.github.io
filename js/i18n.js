@@ -23,6 +23,9 @@ window.GENWORK_I18N = {
     "home.title": "Gen'work · Home",
     "home.audio": "Why is Chrome so quiet at 100% volume? →",
     "home.audio.url": "./chrome-volume/",
+    "home.essays": "Essays",
+    "home.wechat": "Why won’t WeChat for Windows send or load pictures?",
+    "home.wechat.url": "./essays/wechat-images-windows/",
     "home.sub": "Here is my homepage.",
     "home.intro": "厳暢 (Gen Cho). Software engineer, business systems, Japan.",
 
@@ -209,6 +212,9 @@ window.GENWORK_I18N = {
     "home.title": "Gen'work · ホーム",
     "home.audio": "音量は 100% なのに、Chrome だけ音が小さいときは →",
     "home.audio.url": "./chrome-volume/ja.html",
+    "home.essays": "エッセイ",
+    "home.wechat": "Windows 版 WeChat で文字は送れるのに、画像が送れないとき",
+    "home.wechat.url": "./essays/wechat-images-windows/ja.html",
     "home.sub": "ここが私のホームページです。",
     "home.intro": "厳暢です。日本で業務システムのエンジニアをしています。",
 
@@ -386,6 +392,9 @@ window.GENWORK_I18N = {
     "home.title": "Gen'work · 首页",
     "home.audio": "音量已开到 100%，为什么只有 Chrome 声音很小？ →",
     "home.audio.url": "./chrome-volume/zh.html",
+    "home.essays": "随笔",
+    "home.wechat": "电脑微信发不出图片，缩略图也不显示？",
+    "home.wechat.url": "./essays/wechat-images-windows/zh.html",
     "home.sub": "这是我的主页。",
     "home.intro": "厳暢,在日本做业务系统的软件工程师。",
 

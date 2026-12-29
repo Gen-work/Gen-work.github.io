@@ -8,12 +8,13 @@
     <meta property="og:title" content="Gen'work">
     <meta property="og:description" content="Gen Cho's homepage: business-systems engineer in Japan.">
     <meta property="og:image" content="https://genn.work/Images/GenChoLogoSample.png">
+    <link rel="canonical" href="https://genn.work/">
     <meta name="theme-color" content="#f1f1f1">
     <link rel="icon" href="./Images/GenChoLogoSample.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=IBM+Plex+Sans+JP:wght@300;400;600&amp;family=IBM+Plex+Sans:wght@300;400;500;600&amp;family=Michroma&amp;family=Playfair+Display:wght@500&amp;family=Space+Grotesk:wght@500&amp;family=VT323&amp;display=swap">
-    <link rel="stylesheet" href="./css/site.css">
+    <link rel="stylesheet" href="./css/site.css?v=20261230">
   </head>
   <body data-page="home" class="welcome">
     <main class="welcome-main">
@@ -39,9 +40,21 @@
       <p class="welcome-note">
         <a href="./chrome-volume/" data-i18n="home.audio" data-i18n-attr="href:home.audio.url">Why is Chrome so quiet at 100% volume? →</a>
       </p>
+      <section class="welcome-essays" id="essays" aria-labelledby="essays-title">
+        <h2 id="essays-title" data-i18n="home.essays">Essays</h2>
+        <a href="./essays/wechat-images-windows/" data-i18n-attr="href:home.wechat.url">
+          <time datetime="2026-12-30">2026.12.30</time>
+          <span data-i18n="home.wechat">Why won’t WeChat for Windows send or load pictures?</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <noscript>
+          <a lang="zh-Hans" href="./essays/wechat-images-windows/zh.html">电脑微信能发文字，图片却发不出去，缩略图也不显示？</a>
+          <a lang="ja" href="./essays/wechat-images-windows/ja.html">Windows 版 WeChat で文字は送れるのに、画像が送れないとき</a>
+        </noscript>
+      </section>
     </main>
 
-    <script src="./js/i18n.js"></script>
+    <script src="./js/i18n.js?v=20261230"></script>
     <script src="./js/site.js"></script>
     <script src="./js/vendor/anime-4.5.0.umd.min.js"></script>
     <script src="./js/motion.js"></script>

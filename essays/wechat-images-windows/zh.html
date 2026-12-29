@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>电脑微信图片发不出去、缩略图不显示？Windows 版排查记录 · Gen'work</title>
+    <meta name="description" content="Windows 版微信图片加载慢，点开大图一直转圈，手机却正常？分别检查缩略图、原图和发送，用只读 PowerShell 核对本机代理连接，看看 IPv6 重试时实际发生了什么。">
+    <meta property="og:title" content="电脑微信图片发不出去、缩略图不显示？Windows 版排查记录">
+    <meta property="og:description" content="Windows 版微信图片加载慢，点开大图一直转圈，手机却正常？分别检查缩略图、原图和发送，用只读 PowerShell 核对本机代理连接，看看 IPv6 重试时实际发生了什么。">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:url" content="https://genn.work/essays/wechat-images-windows/zh.html">
+    <meta property="og:image" content="https://genn.work/Images/GenChoLogoSample.png">
+    <link rel="canonical" href="https://genn.work/essays/wechat-images-windows/zh.html">
+    <link rel="alternate" hreflang="zh-Hans" href="https://genn.work/essays/wechat-images-windows/zh.html">
+    <link rel="alternate" hreflang="ja" href="https://genn.work/essays/wechat-images-windows/ja.html">
+    <link rel="alternate" hreflang="en" href="https://genn.work/essays/wechat-images-windows/">
+    <link rel="alternate" hreflang="x-default" href="https://genn.work/essays/wechat-images-windows/">
+    <link rel="icon" href="../../Images/GenChoLogoSample.png" type="image/png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=IBM+Plex+Sans+JP:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+    <link rel="stylesheet" href="../../css/site.css?v=20261230">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "电脑微信能发文字，图片却发不出去，缩略图也不显示？",
+      "description": "Windows 版微信图片加载慢，点开大图一直转圈，手机却正常？分别检查缩略图、原图和发送，用只读 PowerShell 核对本机代理连接，看看 IPv6 重试时实际发生了什么。",
+      "datePublished": "2026-12-30",
+      "inLanguage": "zh-Hans",
+      "author": {
+        "@type": "Person",
+        "name": "Gen Cho",
+        "url": "https://genn.work/AboutMe.html"
+      },
+      "mainEntityOfPage": "https://genn.work/essays/wechat-images-windows/zh.html",
+      "url": "https://genn.work/essays/wechat-images-windows/zh.html",
+      "articleSection": "随笔"
+    }
+    </script>
+  </head>
+  <body class="essay" id="top">
+    <a class="visually-hidden" href="#main">跳到正文</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="../../" aria-label="Gen'work · 首页">
+          <img src="../../Images/GenChoLogoSample.png" width="44" height="44" alt="">
+          <span>Gen'work</span>
+        </a>
+        <nav class="guide-langs" aria-label="语言">
+          <a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">中文</a>
+          <a href="./ja.html" hreflang="ja" lang="ja">日本語</a>
+          <a href="./" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <article>
+        <header class="page-head">
+          <p class="guide-topic">
+            <a href="../../#essays">随笔</a>
+            <time datetime="2026-12-30">2026 年 12 月 30 日</time>
+            <span class="byline">Gen Cho</span>
+          </p>
+          <h1><span>电脑微信能发文字，</span><span>图片却发不出去，</span><span>缩略图也不显示？</span></h1>
+          <p class="lead">我刚发出去一张图，快得让我以为问题好了。紧接着收到一张图，缩略图是空的，点开大图，等了六分钟也没显示。最让我困惑的是，微信里的「使用代理」一直开着。</p>
+        </header>
+        <div class="guide-layout">
+          <nav class="guide-index" aria-label="文章目录">
+            <a href="#check">先看哪一步卡住</a>
+            <a href="#proxy">核对代理连接</a>
+            <a href="#evidence">六分钟里发生了什么</a>
+            <a href="#save">再点一次保存？</a>
+            <a href="#sources">更多记录</a>
+          </nav>
+          <div class="guide-body">
+            <section id="check">
+              <h2>先别重启，花一分钟把三件事分开</h2>
+              <p>如果你也遇到电脑微信图片加载慢，先看手机能否打开同一张图。然后挑一张这台电脑没见过的小图，用「文件传输助手」做个对照。旧图可能已在本地缓存里。</p>
+              <ol>
+                <li><strong>收缩略图。</strong>从手机发到电脑，先别点。聊天里什么时候能看到预览？是空框、转圈，还是已经清楚显示？</li>
+                <li><strong>看大图和原图。</strong>点开一次。如果能看到「查看原图」，再单独记一下按下到显示的时间。能打开大图，也可能还没下载原图。</li>
+                <li><strong>从电脑发图。</strong>另选一张新图，只发一次。看手机什么时候真正能打开它。别反复点重发，免得稍后收到好几份。</li>
+              </ol>
+              <p>如果手机和电脑都打不开，换一张新图再比较。只有电脑慢，可以趁方便时用另一个可信网络复测，先保持其他设置不变。记录时间、微信版本、哪一步卡住和等了多久，没显示也算一次结果。</p>
+              <p><strong>没用本机代理？</strong>跳过下一节就好。无需为这次检查临时找代理、清空聊天缓存或关掉整台电脑的 IPv6。</p>
+            </section>
+
+            <section id="proxy">
+              <h2>「使用代理」开着，微信连上了吗？</h2>
+              <p>我最初怀疑代理没自启。把两个启动时间排在一起才发现，那次代理确实启动了，只是比微信晚了约 <strong>112 秒</strong>才开始监听。后来卡图时，代理还在运行，微信也保留着正确的设置，但在观察期内没看到微信新连它。</p>
+              <p>如果你本来就给微信配了本机代理，先核对微信里的地址和端口，再看代理有没有收到来自微信的新连接。已有连接也可能被复用。代理软件里的一条旧记录，只能说明它曾经被用过。</p>
+              <details>
+                <summary>用 PowerShell 只读检查本机代理连接</summary>
+                <p>仅适用于代理明确监听 <code>127.0.0.1</code> 的 TCP 端口。打开 Windows PowerShell，运行下面这段，按提示输入微信里已有的端口号。它只读取进程和连接表，不发网络测试请求，也不需要代理密码。</p>
+                <pre><code>&amp; {
+    $p = Read-Host 'Proxy port'
+    if ($p -notmatch '^[0-9]{1,5}$' -or [int]$p -lt 1 -or [int]$p -gt 65535) {
+        throw 'Invalid port'
+    }
+    $wx = @(Get-Process -Name Weixin,WeChat -ErrorAction SilentlyContinue)
+    if (!$wx.Count) { throw 'WeChat process not found' }
+    $tcp = Get-NetTCPConnection -State Listen,Established -ErrorAction Stop
+    $listener = @($tcp | Where-Object {
+        $_.State -eq 'Listen' -and $_.LocalAddress -eq '127.0.0.1' -and
+        $_.LocalPort -eq [int]$p
+    })
+    $links = @($tcp | Where-Object {
+        $_.State -eq 'Established' -and $_.OwningProcess -in $wx.Id -and
+        $_.RemoteAddress -eq '127.0.0.1' -and $_.RemotePort -eq [int]$p
+    })
+    [pscustomobject]@{
+        Listener = $listener.Count
+        WeChatTCP = $links.Count
+    }
+}</code></pre>
+                <p><code>Listener</code> 是该地址和端口的监听数，<code>WeChatTCP</code> 是此刻微信进程连到它的已建立 TCP 连接数。前者为 1、后者为 0 时，在图片卡住的那一刻再取一次样。短连接可能刚好错过。前者为 0 时先核对绑定地址和端口，通配地址、局域网代理、TUN 或其他客户端进程不适用这个检查。</p>
+                <p>即使两项都有数值，也还要确认监听程序确实是你配置的代理。计数看不出哪张图片用了它。可查阅微软的 <a href="https://learn.microsoft.com/zh-cn/powershell/module/nettcpip/get-nettcpconnection?view=windowsserver2025-ps">Get-NetTCPConnection 说明</a>。</p>
+              </details>
+            </section>
+
+            <section id="evidence">
+              <h2>这六分钟里，微信一直在忙什么？</h2>
+              <p>我的环境是 Windows 11 和微信 4.2.1.11。当时已有一条只针对微信主程序的出站规则，拦截它直连公网 IPv6 的尝试。下面是我把连接事件、本机拦截记录和图片缓存写入时间对齐后看到的三段情况。</p>
+              <dl class="observations">
+                <div><dt>发图很快时</dt><dd>前一分钟有 271 次 IPv6 拦截。这次发图开始约两秒后，微信通过直连 IPv4 写出了约 75 KB 数据，并收到回复。那时也没看到它新连本机代理。</dd></div>
+                <div><dt>收图卡住时</dt><dd>六分钟里，微信主程序发起了 2,235 次 IPv6 TCP 连接尝试和 40 次 IPv6 UDP 发送，每一次都能对上本机的一次拦截。同期没看到新连代理，31 次新发起的 IPv4 TCP 连接请求都指向端口 80。</dd></div>
+                <div><dt>缓存开始写入时</dt><dd>同一个微信进程后来直连 IPv4 的 443 端口。发起连接请求 <strong>257 毫秒后</strong>写入一份图片缓存，接下来几秒又写入了 15 份缩略图缓存。</dd></div>
+              </dl>
+              <p>这 257 毫秒从发起那次 IPv4 请求算起。前面等的几分钟当然也要算。缓存写入能帮我定位时间，无法证明眼前这张图的原图已经显示。上面的次数覆盖整个微信主程序，也不能全算在这一张图头上。</p>
+              <p>另一次缩略图缓存写入时，我在约 51 秒里看到了 48 次请求本机代理和 16 次被拦的 IPv6 UDP 尝试。<strong>看到 IPv6 重试，仍要查微信有没有同时使用代理。</strong>防火墙可以拦下一个请求，却无法凭空给一个 IPv6 地址找到对应的 IPv4 服务。代理收到域名时才有机会按配置选择 IPv4。</p>
+            </section>
+
+            <section id="save">
+              <h2>不退出微信，再点一次「保存」有用吗？</h2>
+              <p><strong>还要等下一次卡图才能验证。</strong>我把代理启动提前到了登录阶段，也修正了启动检查把命令行末尾的空格误判为配置不符的问题。原有启动入口已经复测，下一次真实开机的顺序还要再看。</p>
+              <p>现在我的电脑上有个本地自检。它只在代理就绪、至少一分钟看不到微信使用代理、同时 IPv6 仍在持续重试时提醒一次。我还遇到过代理反复收到格式错误的 IPv6 目标地址，当时微信和代理之间明明有连接。这种情况单独记录，不弹这条提醒。</p>
+              <p>下次提醒出现，我会在仍然登录的情况下打开微信的「网络代理设置」，保留原值，只点一次「保存」，记下时间。<strong>如果要退出登录，或者按钮不可用，就跳过。</strong>我不想为了试一张图，中断手头的通话和文件传输。</p>
+              <p>接下来我会分别看微信进程有没有换、有没有新请求到代理、代理有没有发起 IPv4 连接，以及原来卡住的图有没有显示。图自己好了，也可能只是恰好赶上直连 IPv4 恢复。这就是我想保留保存前后记录的原因。</p>
+            </section>
+
+            <section id="sources">
+              <h2>还有谁遇到过？</h2>
+              <p><a href="https://nic.syuct.edu.cn/info/1114/1883.htm">沈阳化工大学网络与信息化中心的说明</a>记录过校园网下 PC 微信图片加载慢的案例。<a href="https://github.com/clash-verge-rev/clash-verge-rev/issues/7553#issuecomment-5882870394">Clash Verge Rev 的一位用户</a>也报告过手动填入本地代理后图片与表情恢复。后者做的是配置代理，和我这里开关一直开着、再保存一次的情形有区别。</p>
+              <p>我把<a href="https://github.com/Gen-work/weixin-ipv4-windows/blob/main/docs/diagnosis.zh-CN.md">不同轮次的测量与复测方法</a>放在 GitHub。<a href="https://github.com/Gen-work/weixin-ipv4-windows">项目里的可撤销防火墙工具</a>适合已确认 IPv4 可用、IPv6 反复失败时做对照。上面提到的常驻自检只在我自己的电脑上运行，下载项目不会安装它。</p>
+            </section>
+          </div>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <a href="../../#essays">Gen'work · 随笔</a>
+        <nav>
+          <a href="https://github.com/Gen-work/Gen-work.github.io/tree/main/essays/wechat-images-windows">查看源码</a>
+          <a href="#top">返回顶部 ↑</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

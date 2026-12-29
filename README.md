@@ -2,6 +2,14 @@
 
 [genn.work](https://genn.work) 的源码。培训时手写、在 AI 帮助下搭起来的工作展示站,纯静态 HTML / CSS / JS,无构建步骤。
 
+## [随笔 · Essays](https://genn.work/#essays)
+
+2026-12-30 · 电脑微信能发文字，图片却发不出去，缩略图也不显示？
+
+[中文](https://genn.work/essays/wechat-images-windows/zh.html) · [日本語](https://genn.work/essays/wechat-images-windows/ja.html) · [English](https://genn.work/essays/wechat-images-windows/)
+
+先分别试收缩略图、打开大图和发图，再核对微信是否连到已配置的本机代理。附一段只读的 PowerShell 检查和[项目实测](https://github.com/Gen-work/weixin-ipv4-windows/blob/main/docs/diagnosis.zh-CN.md)。
+
 ## Windows 音频排障 · Chrome low volume
 
 - [Chrome 突然声音很小，音量合成器却是 100%，怎么办？](https://genn.work/chrome-volume/zh.html)
@@ -16,7 +24,9 @@
 
 | 文件 | 内容 |
 |---|---|
-| `index.html` | 首页:简短介绍、精选项目、入口 |
+| `index.html` | 首页、语言选择和随笔目录 `#essays` |
+| `essays/wechat-images-windows/` | 第一篇随笔。英文、简体中文和日文各有独立的静态正文。 |
+| `sitemap.xml` 与 `robots.txt` | 正式网址清单与站点地图入口。新增文章时同步更新首页、三个语言版本的互链和站点地图。 |
 | `chrome-volume/` | Chrome 音量排障。三种语言分别使用静态页面，关闭 JavaScript 也能阅读及切换语言。 |
 | `AboutMe.html` | 关于我。两个标签页:`#now`(现在)/ `#training`(培训时期的原版,逐字保留) |
 | `MyWork.html` | 工作:`#labor`(工作经历阶段列表)→ `#projects`(ebidensu / Claude Usage Monitor / Commute Calibrator,含两个浏览器内小 demo) |
