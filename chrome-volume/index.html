@@ -85,6 +85,9 @@
               </table>
               <p>A went from <strong>−18 dB</strong> to <strong>−36 dB</strong> and back to −18 dB. B went from 0 dB to −18 dB and back to 0 dB. Each round removed its own reduction. A kept the earlier one. After we manually restored only A, a separate process checked twice and found all its channels at 1.0.</p>
               <p>We missed the original drop. Other users have reported crashes during dictation and changes of output device. The −18 dB pattern alone cannot identify which process changed the gain.</p>
+              <h3>How long should I wait before checking?</h3>
+              <p>After the repair, we observed 46 dictation cycles, including one cancellation. Some cycles lowered two Chrome sessions at once. All 49 session-level drops returned to 1.0. From the app’s stop request to the Windows notification of full gain, we measured <strong>419–525 ms, with a median of 458 ms</strong>. An immediate check can catch the fade halfway through.</p>
+              <p>Some active sessions had no measurable playback signal. These readings track gain, so replay the same passage to check what you hear. Allow extra time on other systems because the measurements come from one PC.</p>
             </section>
             <section id="restore">
               <h2>Restore just the affected session</h2>

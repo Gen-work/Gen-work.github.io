@@ -56,6 +56,8 @@ Keep backups and raw logs private. Share relative timings and channel values wit
 
 Windows multiplies the session master and individual channel gains. The latter can persist across restarts. In two observed Codex desktop dictation cycles, one Chrome session went from −18 to −36 and back to −18 dB. A second went from 0 to −18 and back to 0 dB on the same output. Neither cycle captured the original missed restore. A matching value cannot identify the writer.
 
+Avoid sampling only at the instant of release. In a separate follow-up after repair, 46 dictation cycles (including one cancellation) produced 49 Chrome session-level drops. All returned to 1.0. The Windows channel-change notifications reached unity 419–525 ms after the app’s stop request (median 458 ms). This range is specific to one machine and includes active sessions with no measured playback signal. Wait a few seconds and verify the actual session again.
+
 For a recurrence, compare channel readings before, during and after voice input. If a dictation helper such as `dictation-ducking.exe` exits, check that the session returns to its **own** baseline. Record a missing session separately from a failed readback.
 
 - [Microsoft · IChannelAudioVolume](https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nn-audioclient-ichannelaudiovolume)
